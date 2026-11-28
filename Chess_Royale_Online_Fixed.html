@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#11152f">
+<title>Chess Royale — الشطرنج</title>
+<style>
+:root{--bg:#080d20;--panel:rgba(20,27,58,.62);--text:#f7f7ff;--muted:#b7c0e8;--blue:#4d8cff;--purple:#a45cff;--gold:#ffd979;--sq1:#e8e9ff;--sq2:#6573b0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 15% 10%,#354c9b 0,transparent 42%),radial-gradient(ellipse at 90% 85%,#743e9c 0,transparent 44%),linear-gradient(135deg,#070b1c,#171535 55%,#0b1b38);background-attachment:fixed;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(120deg,#ffffff06,transparent 40%,#ffffff05);z-index:-1}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid #ffffff24;color:white;background:linear-gradient(120deg,#347df5,#914fe5);border-radius:14px;padding:11px 16px;font-weight:750;box-shadow:0 8px 24px #0004;transition:transform .22s,filter .22s,box-shadow .22s}
+button:hover{filter:brightness(1.12);box-shadow:0 10px 28px #7c4dff33}
+button:active{transform:scale(.97)}
+button:focus{outline:none}button:focus-visible{outline:2px solid #a9c9ff;outline-offset:3px}
+button.secondary{background:#ffffff0c;border:1px solid #ffffff24;box-shadow:none}
+button.active{background:linear-gradient(120deg,#2864ca,#713ac2);border-color:#b9caff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1240px;margin:auto;padding:clamp(10px,2vw,24px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#347df5,#a855f7);box-shadow:0 8px 30px #7c4dff66}.brand h1{font-size:clamp(19px,3vw,28px);margin:0}.brand small{color:var(--muted)}
+.offline{font-size:12px;color:#b7f7d0;border:1px solid #5dd99b55;background:#39c77d18;border-radius:30px;padding:7px 11px}
+.glass{background:linear-gradient(145deg,rgba(31,40,83,.68),rgba(17,20,48,.68));border:1px solid #ffffff22;border-radius:24px;box-shadow:0 18px 55px #0005,inset 0 1px #ffffff12;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.screen{display:none;animation:fadeUp .5s ease both}.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.hero{padding:clamp(22px,5vw,48px);text-align:center;max-width:900px;margin:4vh auto 0}
+.hero .crown{font-size:clamp(48px,9vw,82px);filter:drop-shadow(0 10px 22px #a45cff88);margin-bottom:8px}
+.hero h2{font-size:clamp(27px,5vw,48px);margin:8px 0;background:linear-gradient(90deg,#fff,#b9caff,#e2b7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);line-height:1.8;margin:8px auto 24px;max-width:620px}
+.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:12px}
+.home-actions button{padding:15px 18px;font-size:16px}
+.home-actions .secondary{background:#ffffff0c}
+.setup{max-width:900px;margin:20px auto;padding:clamp(18px,4vw,30px)}
+.setup h2,.panel-title{margin:0 0 18px;font-size:21px}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:grid;gap:7px;text-align:right}.field label{font-size:13px;color:#dce2ff}.field input,.field select{width:100%;min-width:0;background:#0e1534;color:white;border:1px solid #ffffff27;border-radius:12px;padding:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff12}
+.switch{position:relative;width:48px;height:27px;flex:none}.switch input{position:absolute;opacity:0;width:1px;height:1px}.switch span{position:absolute;inset:0;border-radius:30px;background:#555d84;transition:.2s}.switch span:before{content:"";position:absolute;width:19px;height:19px;right:4px;top:4px;border-radius:50%;background:white;transition:.2s}.switch input:checked+span{background:linear-gradient(90deg,#367cf4,#a34ce8)}.switch input:checked+span:before{transform:translateX(-21px)}
+.color-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:9px}.theme-choice{padding:8px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:14px;box-shadow:none}.theme-choice.selected{border:2px solid #c6a7ff;box-shadow:0 0 20px #9866ff55}.theme-preview{height:48px;border-radius:9px;margin-bottom:6px;background:linear-gradient(90deg,#eee 50%,#6874ad 50%);background-size:30px 30px}.theme-choice small{font-size:11px;color:#e8eaff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.boardcard{padding:clamp(10px,1.8vw,18px)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.toolbar button{flex:1;min-width:90px}
+.status{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#ffffff0b;border:1px solid #ffffff15;border-radius:14px;margin-bottom:12px}
+.status strong{font-size:15px}.status span{font-size:12px;color:var(--muted)}
+.playerbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.player{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border:1px solid #ffffff1c;border-radius:14px;background:#ffffff0a}.player.active-turn{border-color:#a98cff;box-shadow:0 0 18px #895cff30}.player small{display:block;color:var(--muted);font-size:11px}.player b{font-size:14px}.score{font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.board{width:min(100%,min(76vh,760px));aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border:5px solid #252c59;border-radius:13px;overflow:hidden;box-shadow:0 18px 50px #0008;touch-action:manipulation;isolation:isolate}
+.sq{position:relative;display:grid;place-items:center;min-width:0;min-height:0;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;color:inherit;aspect-ratio:1}
+.sq.light{background:var(--sq1)}.sq.dark{background:var(--sq2)}.sq.selected{background:#f4ce65!important}.sq.last{box-shadow:inset 0 0 0 4px #ffd166b8!important}
+.sq.legal:after{content:"";position:absolute;width:23%;aspect-ratio:1;border-radius:50%;background:#18224e70}.sq.capture:after{content:"";position:absolute;inset:5%;border:4px solid #18224e99;border-radius:50%}
+.piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(24px, min(7vw,7vh),70px);line-height:1;z-index:1;filter:drop-shadow(0 2px 2px #0006);user-select:none;pointer-events:none}
+.sq .coord{position:absolute;font-size:clamp(7px,.9vw,10px);font-weight:800;opacity:.72;z-index:2;left:3px;bottom:1px;color:#20284e;pointer-events:none}.sq.dark .coord{color:#f6f2ff}
+.side{display:grid;gap:14px}.panel{padding:16px}.panel-title{font-size:16px;margin:0 0 12px}.moves{min-height:70px;max-height:180px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px}.move{font-size:12px;background:#ffffff0c;border:1px solid #ffffff13;padding:5px 8px;border-radius:8px;color:#e6e9ff}.hint{font-size:12px;color:var(--muted);line-height:1.7;margin:10px 2px 0}
+.bottom-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px auto 0;max-width:760px}.bottom-nav button{padding:12px 8px;background:#ffffff0c;border:1px solid #ffffff22;box-shadow:none}
+.footer{text-align:center;color:#9da6ce;font-size:11px;padding:18px}
+.modal{position:fixed;inset:0;background:#050718c9;display:none;place-items:center;padding:18px;z-index:10;backdrop-filter:blur(12px)}.modal.show{display:grid}.dialog{width:min(100%,420px);background:rgba(27,32,68,.94);border:1px solid #ffffff30;border-radius:22px;padding:20px;text-align:center;box-shadow:0 20px 70px #0009}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.choices button{font-size:26px;padding:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#202750;border:1px solid #ffffff2a;border-radius:30px;padding:10px 18px;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}.board{width:min(100%,min(82vw,68vh,760px))}}
+@media(max-width:520px){.wrap{padding:9px}.top{margin-bottom:10px}.side{grid-template-columns:1fr}.side .wide{grid-column:auto}.setup-grid{grid-template-columns:1fr}.color-choices{grid-template-columns:repeat(3,1fr)}.board{width:min(100%,calc(100vw - 22px),calc(100vh - 220px));border-width:3px}.boardcard{padding:8px}.player{padding:8px}.player b{font-size:12px}.status{padding:9px}.toolbar button{padding:10px 8px;min-width:0;font-size:12px}.hero{margin-top:2vh}.home-actions{grid-template-columns:1fr 1fr}.sq .coord{font-size:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+html,body{width:100%;height:100%;overscroll-behavior:none}
+body.game-active{overflow:hidden;width:100vw;height:100dvh;min-height:0}
+body.game-active .wrap{width:100vw;height:100dvh;max-width:none;margin:0;padding:0}
+body.game-active .top,body.game-active .footer{display:none}
+body.game-active #gameScreen{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;overflow:hidden;display:block}
+body.game-active .boardcard{position:absolute;inset:0;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none;display:grid;place-items:center}
+body.game-active .board{width:min(100vw,100dvh);height:min(100vw,100dvh);max-width:none;max-height:none;border-width:clamp(2px,.6vmin,6px);border-radius:4px}
+body.game-active .control-drawer{position:fixed;z-index:30;top:0;right:0;width:min(340px,88vw);height:100dvh;overflow-y:auto;padding:14px;background:rgba(12,17,43,.97);border-left:1px solid #ffffff35;box-shadow:-18px 0 50px #0008;backdrop-filter:blur(24px);transform:translateX(105%);transition:transform .28s ease;display:block}
+body.game-active.drawer-open .control-drawer{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.drawer-head strong{font-size:17px}
+.drawer-handle{display:none}
+body.game-active .drawer-handle{display:block;position:fixed;z-index:31;right:0;top:50%;transform:translateY(-50%);padding:18px 9px;border-radius:14px 0 0 14px;background:linear-gradient(140deg,#347df5ed,#914fe5ed);box-shadow:0 5px 22px #0008;touch-action:pan-y}
+body.game-active.drawer-open .drawer-handle{right:min(340px,88vw)}
+body.game-active .playerbar{margin-bottom:10px}
+body.game-active .side{display:grid;grid-template-columns:1fr;gap:10px}
+body.game-active .panel{padding:10px}.moves{max-height:110px;min-height:40px}
+body.game-active .bottom-nav{margin-top:10px}
+@media(orientation:portrait){body.game-active .board{width:min(100vw,100vw);height:min(100vw,100vw)}}
+@media(orientation:landscape){body.game-active .board{width:min(100dvh,100vw);height:min(100dvh,100vw)}}
+.board-enter{animation:boardReveal .75s cubic-bezier(.18,.75,.22,1) both}
+@keyframes boardReveal{0%{opacity:0;transform:perspective(1200px) rotateY(-75deg) scale(.72)}65%{opacity:1;transform:perspective(1200px) rotateY(12deg) scale(1.025)}100%{opacity:1;transform:perspective(1200px) rotateY(0) scale(1)}}
+@media(max-width:760px){
+ body.game-active .wrap{padding:4px}
+ body.game-active #gameScreen{height:calc(100dvh - 8px)}
+ body.game-active .layout{display:block;height:100%}
+ body.game-active .side{display:none}
+ body.game-active .boardcard{height:100%;padding:6px;justify-content:flex-start}
+ body.game-active .board{width:min(calc(100vw - 18px),calc(100dvh - 185px));max-height:calc(100dvh - 185px);flex:none}
+ body.game-active .playerbar{margin-bottom:6px}
+ body.game-active .toolbar{margin-bottom:6px}
+ body.game-active .status{margin-bottom:6px;padding:7px 10px}
+ body.game-active .bottom-nav{margin:6px auto 0;max-width:100%}
+ body.game-active .bottom-nav button{padding:8px 4px}
+}
+@media(max-height:650px) and (orientation:landscape){
+ body.game-active .layout{grid-template-columns:minmax(0,1fr) 190px}
+ body.game-active .board{width:min(calc(100dvh - 150px),calc(100vw - 230px));max-height:calc(100dvh - 150px)}
+ body.game-active .side{gap:6px}
+ body.game-active .panel{padding:8px}
+ body.game-active .bottom-nav{margin-top:4px}
+}
+
+/* Final polish: cinematic entrance, safe-area-aware oversized board, true glass drawer */
+.hero{position:relative;overflow:hidden;isolation:isolate;border-color:#ffffff38;background:linear-gradient(135deg,rgba(49,67,137,.58),rgba(25,24,65,.58));box-shadow:0 24px 80px #0007,inset 0 1px #ffffff25;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.hero:before{content:"";position:absolute;inset:-45%;z-index:-1;background:conic-gradient(from 0deg,transparent 0 65%,#9e8bff22 78%,transparent 90%);animation:heroAura 18s linear infinite}
+.hero .crown{animation:crownFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 28px #a45cffaa)}
+.hero h2{letter-spacing:.07em;text-shadow:0 5px 28px #9b8cff33}
+.hero p{max-width:580px}
+.home-actions button{min-height:52px;transition:transform .22s,box-shadow .22s}
+.home-actions button:first-child{box-shadow:0 10px 34px #4d8cff55}
+.home-actions button:hover{transform:translateY(-3px)}
+@keyframes heroAura{to{transform:rotate(360deg)}}
+@keyframes crownFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+/* Keep the board clear of camera cutouts and gesture areas, while using every safe pixel. */
+body.game-active{padding:0;}
+body.game-active #gameScreen{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);width:auto;height:auto;}
+body.game-active .boardcard{display:grid!important;place-items:center!important;padding:0!important;}
+body.game-active .layout{display:block!important;width:100%;height:100%;}
+body.game-active .board{width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 16px),calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px));height:auto;aspect-ratio:1;max-width:none;max-height:none;margin:auto;border-width:clamp(3px,.65vmin,7px);border-radius:clamp(5px,1vmin,12px);}
+body.game-active .control-drawer{background:linear-gradient(145deg,rgba(31,43,91,.72),rgba(12,17,45,.76))!important;border:1px solid #ffffff35!important;box-shadow:-20px 0 65px #0008,inset 1px 0 #ffffff20!important;backdrop-filter:blur(34px) saturate(155%)!important;-webkit-backdrop-filter:blur(34px) saturate(155%)!important;}
+body.game-active .control-drawer .glass,body.game-active .control-drawer .panel{background:rgba(255,255,255,.075);border:1px solid #ffffff25;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+body.game-active .drawer-handle{background:linear-gradient(145deg,rgba(67,133,255,.78),rgba(151,76,232,.78));border:1px solid #ffffff55;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+@media(max-width:760px){body.game-active #gameScreen{height:auto!important;}body.game-active .boardcard{height:100%!important;padding:0!important;}body.game-active .board{width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 16px),calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px))!important;max-height:none!important;}}
+@media(max-height:650px) and (orientation:landscape){body.game-active .board{width:min(calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px),calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 16px))!important;}}
+@media(prefers-reduced-motion:reduce){.hero:before,.hero .crown{animation:none!important}}
+
+</style>
+</head>
+<body>
+<input type="checkbox" id="aiWhite" hidden><div class="wrap">
+<header class="top"><div class="brand"><div class="logo">♟</div><div><h1>Chess Royale</h1><small>ميدانك الأسطوري للشطرنج</small></div></div><div class="offline">● تعمل بدون إنترنت</div></header>
+
+<section class="screen active" id="homeScreen">
+ <div class="hero glass">
+  <div class="crown">♛</div><h2>CHESS ROYALE</h2>
+  <p>تحدّى الذكاء الاصطناعي أو العب مع صديقك على نفس الجهاز. جهّز المباراة على مزاجك، واحفظ تقدمك وارجع له في أي وقت.</p>
+  <div class="home-actions"><button id="newSetup">＋ نيو جيم</button><button class="secondary" id="loadGame">▣ لود جيم</button><button id="onlineOpen">🌐 اللعب أونلاين</button></div>
+  <p class="hint" id="saveHint">حفظ تلقائي للمباراة على نفس الجهاز</p>
+ </div>
+</section>
+
+<section class="screen glass setup" id="setupScreen">
+ <h2>⚙️ تجهيز المباراة</h2>
+ <div class="setup-grid">
+  <div class="field"><label>طريقة اللعب</label><select id="setupMode"><option value="ai">🤖 ضد الكمبيوتر</option><option value="local">👥 لاعبان على نفس الجهاز</option></select></div>
+  <div class="field"><label>مستوى الكمبيوتر</label><select id="setupDifficulty"><option value="1">سهل</option><option value="2" selected>متوسط</option><option value="3">صعب</option></select></div>
+  <div class="field"><label>اسم اللاعب الأبيض</label><input id="whiteName" maxlength="18" value="محمد" placeholder="اسم اللاعب الأبيض"></div>
+  <div class="field"><label>اسم اللاعب الأسود</label><input id="blackName" maxlength="18" value="محمود" placeholder="اسم اللاعب الأسود"></div>
+  <div class="field"><label>مين يبدأ؟</label><select id="startColor"><option value="w">الأبيض يبدأ</option><option value="b">الأسود يبدأ</option></select></div>
+  <div class="field"><label>شكل قطع الشطرنج</label><select id="pieceStyle"><option value="classic">كلاسيكي</option><option value="royal">ملكي ذهبي</option><option value="neon">نيون</option></select></div>
+ </div>
+ <div style="display:flex;gap:10px;margin-top:22px"><button id="startGame" style="flex:1">ابدأ المباراة 🚀</button><button class="secondary" id="setupBack">رجوع</button></div>
+</section>
+
+<main class="screen" id="gameScreen">
+ <section class="glass boardcard">
+  <div class="board" id="board" aria-label="رقعة الشطرنج"></div>
+ </section>
+ <button id="drawerHandle" class="drawer-handle" aria-label="إظهار الأوامر" aria-expanded="false">☰</button>
+ <div id="controlDrawer" class="control-drawer" aria-hidden="true">
+  <div class="drawer-head"><strong>أوامر المباراة</strong><button class="secondary" id="drawerClose" aria-label="إخفاء الأوامر">✕</button></div>
+  <div class="playerbar">
+   <div class="player" id="blackPlayer"><div><small>الأسود</small><b id="blackLabel">محمود</b></div><span class="score" id="blackScore">0</span></div>
+   <div class="player" id="whitePlayer"><div><small>الأبيض</small><b id="whiteLabel">محمد</b></div><span class="score" id="whiteScore">0</span></div>
+  </div>
+  <div class="toolbar"><button class="secondary" id="flip">⇅ قلب الرقعة</button><button class="secondary" id="undo">↶ تراجع</button><button class="secondary" id="saveNow">حفظ</button><button class="secondary" id="gearBtn" aria-label="الإعدادات">⚙️</button></div>
+  <div class="status"><strong id="status">دور الأبيض</strong><span id="modeLabel">لاعب ضد الكمبيوتر</span></div>
+  <p class="hint" id="hint">اضغط على القطعة ثم المربع المطلوب. النقلات القانونية ستظهر على الرقعة.</p>
+  <aside class="side">
+   <section class="glass panel"><h2 class="panel-title">📜 سجل النقلات</h2><div class="moves" id="moves"><span class="hint">ستظهر النقلات هنا أثناء اللعب.</span></div></section>
+   <section class="glass panel"><h2 class="panel-title">🏆 النتيجة</h2><div class="hint" id="scoreSummary">الأبيض 0 — الأسود 0</div><p class="hint">يتم حفظ المباراة تلقائيًا على هذا الجهاز.</p></section>
+   <section class="glass panel wide"><h2 class="panel-title">✨ تلميحة</h2><div class="hint">اختَر قطعة ثم المربع المضيء. تقدر تتراجع عن آخر نقلة أو تحفظ المباراة وتكملها بعدين.</div></section>
+  </aside>
+  <nav class="bottom-nav"><button id="helpBtn">❔ مساعدة</button><button id="backBtn">↩ رجوع</button><button id="pointsBtn">🏆 النقط</button></nav>
+ </div>
+</main>
+<div class="footer">CHESS ROYALE • OFFLINE EDITION</div>
+</div>
+
+<div class="modal" id="settingsModal"><div class="dialog" style="max-height:88dvh;overflow:auto;text-align:right">
+ <h2 style="text-align:center">⚙️ إعدادات اللعبة</h2>
+ <div class="field"><label>مستوى الكمبيوتر</label><select id="setupDifficulty"><option value="1">سريع وسهل</option><option value="2" selected>متوسط</option><option value="3">أقوى</option></select></div>
+ <div class="setting-row"><span>الأصوات والمؤثرات</span><label class="switch"><input type="checkbox" id="sounds" checked><span></span></label></div>
+ <div class="setting-row"><span>قلب الرقعة تلقائيًا بين اللاعبين</span><label class="switch"><input type="checkbox" id="autoFlip" checked><span></span></label></div>
+ <div class="field" style="margin-top:12px"><label>شكل قطع الشطرنج</label><select id="pieceStyle"><option value="classic">كلاسيكي</option><option value="royal">ملكي ذهبي</option><option value="neon">نيون</option></select></div>
+ <h3 class="panel-title" style="margin-top:18px">🎨 خلفيات الرقعة</h3>
+ <div class="color-choices" id="boardThemes">
+  <button class="theme-choice selected" data-theme="classic"><div class="theme-preview" style="background:linear-gradient(90deg,#eee 50%,#6573b0 50%);background-size:30px 30px"></div><small>ملكي كلاسيكي</small></button>
+  <button class="theme-choice" data-theme="emerald"><div class="theme-preview" style="background:linear-gradient(90deg,#e8f2d8 50%,#39765e 50%);background-size:30px 30px"></div><small>زمردي</small></button>
+  <button class="theme-choice" data-theme="sunset"><div class="theme-preview" style="background:linear-gradient(90deg,#ffe2c7 50%,#a94d57 50%);background-size:30px 30px"></div><small>غروب</small></button>
+  <button class="theme-choice" data-theme="ice"><div class="theme-preview" style="background:linear-gradient(90deg,#e6f7ff 50%,#497eaa 50%);background-size:30px 30px"></div><small>جليدي</small></button>
+  <button class="theme-choice" data-theme="obsidian"><div class="theme-preview" style="background:linear-gradient(90deg,#c5c4d1 50%,#35364c 50%);background-size:30px 30px"></div><small>أوبسيديان</small></button>
+  <button class="theme-choice" data-theme="gold"><div class="theme-preview" style="background:linear-gradient(90deg,#fff0c5 50%,#9a7135 50%);background-size:30px 30px"></div><small>ذهب</small></button>
+ </div>
+ <div style="display:flex;gap:9px;margin-top:18px"><button id="fullscreenBtn" style="flex:1">⛶ ملء الشاشة</button><button class="secondary" id="closeSettings">إغلاق</button></div>
+</div></div>
+<div class="modal" id="helpModal"><div class="dialog"><h2>❔ مساعدة سريعة</h2><p class="hint">اضغط على القطعة التي تريد تحريكها، ثم اختر المربع المضيء. زر «تراجع» يرجع آخر نقلة، و«قلب الرقعة» يغيّر اتجاه العرض. المباراة تُحفظ تلقائيًا على نفس المتصفح والجهاز.</p><button id="closeHelp">تمام</button></div></div>
+<div class="modal" id="scoreModal"><div class="dialog"><h2>🏆 نقاط المباراة</h2><p id="scoreText"></p><button id="closeScore">إغلاق</button></div></div>
+<div class="modal" id="promotion"><div class="dialog"><h3>اختر قطعة الترقية</h3><p class="hint">وصل البيدق إلى آخر صف. اختر القطعة الجديدة.</p><div class="choices" id="promotionChoices"></div></div></div>
+<div class="modal" id="gameOver"><div class="dialog"><h2 id="overTitle">انتهت المباراة</h2><p id="overText"></p><button id="again">العب مرة أخرى</button></div></div>
+<div class="modal" id="onlineModal"><div class="dialog">
+ <h2>🌐 اللعب أونلاين</h2>
+ <p class="hint">أنشئ غرفة وابعث كودها لصاحبك، أو ادخل بكود وصلك منه.</p>
+ <div class="field" style="margin:14px 0"><label>اسمك في المباراة</label><input id="onlineName" maxlength="18" value="محمد"></div>
+ <button id="createRoom" style="width:100%">إنشاء غرفة جديدة</button>
+ <button id="startOnlineGame" class="secondary" style="width:100%;margin-top:8px;display:none">دخول للرقعة والانتظار</button>
+ <div class="field" style="margin:14px 0"><label>كود الغرفة</label><input id="roomCode" maxlength="12" placeholder="اكتب كود صاحبك" style="text-transform:uppercase"></div>
+ <button id="joinRoom" style="width:100%">دخول الغرفة</button>
+ <p id="onlineInfo" class="hint">اتصال Firebase لم يُضبط بعد.</p>
+ <button class="secondary" id="closeOnline" style="width:100%;margin-top:10px">رجوع</button>
+ </div></div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const glyph={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+const initial="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const dirs={n:[-33,-31,-18,-14,14,18,31,33],b:[-17,-15,15,17],r:[-16,-1,1,16],k:[-17,-16,-15,-1,1,15,16,17]};
+const on=i=>i>=0&&i<128&&!(i&0x88), side=p=>!p||p==="."?0:p===p.toUpperCase()?1:-1;
+const sq=i=>"abcdefgh"[i&7]+(8-(i>>4)), idx=s=>(8-Number(s[1]))*16+"abcdefgh".indexOf(s[0]);
+function parse(fen){let f=fen.split(/\s+/),b=Array(128).fill(".");f[0].split("/").forEach((row,r)=>{let c=0;for(let p of row){if(+p>=1&&+p<=8)c+=+p;else b[r*16+c++]=p;}});return {b,t:f[1]==="w"?1:-1,c:(f[2].includes("K")?1:0)|(f[2].includes("Q")?2:0)|(f[2].includes("k")?4:0)|(f[2].includes("q")?8:0),ep:f[3]==="-"?-1:idx(f[3]),half:+f[4],full:+f[5]};}
+function attacked(s,target,by){for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==by)continue;let p=s.b[f].toLowerCase();if(p==="p"){if(target===f-16*by-1||target===f-16*by+1)return true;continue;}for(let d of(dirs[p]||dirs.k)){for(let t=f+d;on(t);t+=d){if(t===target)return true;if(s.b[t]!=="."||p==="n"||p==="k")break;}}}return false;}
+const check=(s,color=s.t)=>attacked(s,s.b.indexOf(color===1?"K":"k"),-color);
+function make(s,m){let [f,t,promo,flag]=m,b=s.b.slice(),piece=b[f],capt=b[t],c=s.c;b[f]=".";b[t]=promo?(s.t===1?promo.toUpperCase():promo):piece;if(flag==="ep")b[t+16*s.t]=".";if(flag==="castle"){let rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;b[rt]=b[rf];b[rf]=".";}if(piece==="K")c&=~3;if(piece==="k")c&=~12;let rb={119:1,112:2,7:4,0:8};if(piece.toLowerCase()==="r")c&=~(rb[f]||0);if(capt.toLowerCase()==="r")c&=~(rb[t]||0);return {b,t:-s.t,c,ep:piece.toLowerCase()==="p"&&Math.abs(t-f)===32?(t+f)/2:-1,half:piece.toLowerCase()==="p"||capt!=="."||flag==="ep"?0:s.half+1,full:s.full+(s.t===-1?1:0)};}
+function pseudo(s){let out=[];for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==s.t)continue;let p=s.b[f].toLowerCase(),add=(t,flag="")=>{if(s.b[t].toLowerCase()==="k")return;if(p==="p"&&(t>>4===0||t>>4===7))for(let q of["q","r","b","n"])out.push([f,t,q,flag]);else out.push([f,t,"",flag]);};if(p==="p"){let t=f-16*s.t;if(on(t)&&s.b[t]==="."){add(t);let u=t-16*s.t;if((f>>4)===(s.t===1?6:1)&&s.b[u]===".")add(u);}for(let d of[-1,1]){let u=t+d;if(!on(u))continue;if(side(s.b[u])===-s.t)add(u);else if(u===s.ep&&s.b[u]==="."&&s.b[u+16*s.t]===(s.t===1?"p":"P"))add(u,"ep");}}else{for(let d of(dirs[p]||dirs.k))for(let t=f+d;on(t);t+=d){if(side(s.b[t])===s.t)break;add(t);if(s.b[t]!=="."||p==="n"||p==="k")break;}let home=s.t===1?116:4,rook=s.t===1?"R":"r",bits=s.t===1?[1,2]:[4,8];if(p==="k"&&f===home&&!check(s)){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==="."&&s.b[f+2]==="."&&!attacked(s,f+1,-s.t)&&!attacked(s,f+2,-s.t))add(f+2,"castle");if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==="."&&s.b[f-2]==="."&&s.b[f-3]==="."&&!attacked(s,f-1,-s.t)&&!attacked(s,f-2,-s.t))add(f-2,"castle");}}}return out;}
+const legal=s=>pseudo(s).filter(m=>!check(make(s,m),s.t));
+const mkey=m=>sq(m[0])+sq(m[1])+(m[2]||"");
+function san(s,m){let [f,t,p,flag]=m,pc=s.b[f].toUpperCase(),cap=s.b[t]!=="."||flag==="ep",z=flag==="castle"?(t>f?"O-O":"O-O-O"):(pc==="P"?(cap?sq(f)[0]:""):pc)+(cap?"x":"")+sq(t)+(p?"="+p.toUpperCase():"");let n=make(s,m);return z+(check(n)?legal(n).length?"+":"#":"");}
+function status(s){let ms=legal(s);if(!ms.length)return check(s)?{over:true,text:"كش مات — "+(s.t===1?"الأسود فاز!":"الأبيض فاز!")}:{over:true,text:"تعادل — وضع الجمود"};if(s.half>=100)return {over:false,text:(s.t===1?"دور الأبيض":"دور الأسود")+" · يمكن المطالبة بالتعادل"};return {over:false,text:(s.t===1?"دور الأبيض":"دور الأسود")+(check(s)?" · كش!":"")};}
+let state=parse(initial),history=[],selected=-1,legalMoves=[],lastMove=null,mode="ai",flipped=false,thinking=false,pending=null,gameEnded=false,audioCtx=null;
+let whiteName="محمد",blackName="محمود",scores={w:0,b:0},boardTheme="classic",pieceStyle="classic";
+let onlineRoom=null, onlineColor=0, onlineRef=null, applyingRemote=false;
+const firebaseConfig={
+  apiKey:"AIzaSyDw62-CBU6gcGXfTYFEGOMVBz1SXDVDWzY",
+  authDomain:"mohamad-5a409.firebaseapp.com",
+  databaseURL:"https://mohamad-5a409-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"mohamad-5a409",
+  storageBucket:"mohamad-5a409.firebasestorage.app",
+  messagingSenderId:"1010851510774",
+  appId:"1:1010851510774:web:65b580ac9a8eb176202fd7",
+  measurementId:"G-RRSHEHD0LL"
+};
+function firebaseReady(){return !!firebaseConfig.apiKey&&!!firebaseConfig.appId;}
+async function onlineConnect(){
+ if(!firebaseReady()) throw new Error("لسه محتاجين بيانات تطبيق Firebase من Add app");
+ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+ const cred=await firebase.auth().signInAnonymously();
+ return {db:firebase.database(),uid:cred.user.uid};
+}
+function roomCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function showOnlineInfo(t){$("onlineInfo").textContent=t;}
+function roomPayload(){return {fen:toFen(state),turn:state.t,whiteName,blackName,lastMove:lastMove?mkey(lastMove):"",updatedAt:Date.now()};}
+async function createOnlineRoom(){
+ try{
+  showOnlineInfo("جاري الاتصال...");
+  const {db,uid}=await onlineConnect();
+  whiteName=$("onlineName").value.trim()||"الأبيض";
+  let code=roomCode(), ref=db.ref("rooms/"+code);
+  await ref.set({createdAt:firebase.database.ServerValue.TIMESTAMP,whiteUid:uid,blackUid:"",status:"waiting",game:roomPayload()});
+  onlineRoom=code;onlineColor=1;onlineRef=ref;mode="online";
+  listenOnlineRoom(uid);
+  $("roomCode").value=code;$("startOnlineGame").style.display="block";showOnlineInfo("غرفتك جاهزة! أنت الأبيض. ابعت الكود لصاحبك: "+code);
+ }catch(e){showOnlineInfo(e.message||"تعذر إنشاء الغرفة");}
+}
+async function joinOnlineRoom(){
+ try{
+  const code=$("roomCode").value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){showOnlineInfo("اكتب كود صحيح من 6 حروف أو أرقام");return;}
+  showOnlineInfo("جاري الاتصال والتحقق من الغرفة...");
+  const {db,uid}=await onlineConnect();
+  const ref=db.ref("rooms/"+code);
+  const snap=await ref.get();
+  const data=snap.val();
+  if(!data){showOnlineInfo("الغرفة غير موجودة. راجع الكود مع صاحبك.");return;}
+  if(!data.whiteUid){showOnlineInfo("بيانات الغرفة غير مكتملة؛ خلي صاحب الغرفة ينشئ غرفة جديدة.");return;}
+
+  // تحديد اللون من نتيجة الحجز الفعلية، وليس من قراءة قديمة للغرفة.
+  if(data.whiteUid===uid){
+   onlineColor=1;
+  }else{
+   const claim=await ref.child("blackUid").transaction(current=>{
+    if(current===uid)return current;
+    if(current===null||current==="")return uid;
+    return; // لاعب آخر حجز المقعد بالفعل
+   });
+   const claimedUid=claim.snapshot.val();
+   if(!claim.committed||claimedUid!==uid){
+    showOnlineInfo(claimedUid?"الغرفة فيها لاعبَين بالفعل.":"لم نقدر نحجز مكان الأسود. راجع قواعد Firebase.");
+    return;
+   }
+   onlineColor=-1;
+  }
+
+  const playerName=$("onlineName").value.trim()||(onlineColor===1?"الأبيض":"الأسود");
+  if(onlineColor===1)whiteName=playerName;else blackName=playerName;
+  onlineRoom=code;onlineRef=ref;mode="online";
+
+  // لا نعلن بدء المباراة إلا بعد نجاح حجز المقعد وتحديث الاسم.
+  await ref.child("game").update({whiteName,blackName});
+  await ref.child("status").set("playing");
+  listenOnlineRoom(uid);
+  const fresh=(await ref.child("game").get()).val();
+  if(fresh&&fresh.fen){
+   state=parse(fresh.fen);whiteName=fresh.whiteName||whiteName;blackName=fresh.blackName||blackName;
+   history=[];lastMove=null;selected=-1;render();
+  }
+  $("onlineModal").classList.remove("show");
+  $("startOnlineGame").style.display="none";
+  startSpiral();
+  showOnlineInfo("اتصلت بالغرفة "+code+" — أنت "+(onlineColor===1?"الأبيض":"الأسود"));
+ }catch(e){
+  const msg=(e&&e.code==="PERMISSION_DENIED")?"Firebase رفض الانضمام (permission_denied). ابعتلي صورة من Rules عشان نضبط صلاحية الحجز.":(e&&e.message?e.message:"تعذر دخول الغرفة");
+  showOnlineInfo(msg);
+ }
+}
+function listenOnlineRoom(uid){
+ if(!onlineRef)return;
+ onlineRef.child("game").on("value",snap=>{
+  if(!snap.exists())return;
+  const g=snap.val();
+  if(!applyingRemote&&g.fen&&g.fen!==toFen(state)){
+   applyingRemote=true;state=parse(g.fen);lastMove=null;selected=-1;history=[];applyingRemote=false;
+  }
+  if(g.whiteName)whiteName=g.whiteName;if(g.blackName)blackName=g.blackName;render();
+ });
+}
+async function publishOnlineState(){
+ if(mode!=="online"||!onlineRef||applyingRemote)return;
+ try{await onlineRef.child("game").set(roomPayload());}
+ catch(e){toast("تعذر إرسال النقلة؛ تحقق من الاتصال");}
+}
+
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900);}
+function sound(){if(!$("sounds").checked)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=520;g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.09);o.start();o.stop(audioCtx.currentTime+.1);}catch(e){}}
+function render(){legalMoves=legal(state);let st=status(state);gameEnded=st.over;$("status").textContent=st.text;$("modeLabel").textContent=mode==="ai"?"لاعب ضد الكمبيوتر":mode==="online"?"لعب أونلاين":"لاعبان على نفس الجهاز";
+$("whiteLabel").textContent=whiteName;$("blackLabel").textContent=mode==="ai"?(blackName==="محمود"?"الكمبيوتر":blackName):blackName;
+$("whiteScore").textContent=scores.w;$("blackScore").textContent=scores.b;
+$("whitePlayer").classList.toggle("active-turn",state.t===1);$("blackPlayer").classList.toggle("active-turn",state.t===-1);
+$("scoreSummary").textContent=whiteName+" "+scores.w+" — "+(mode==="ai"?"الكمبيوتر":blackName)+" "+scores.b;
+document.documentElement.dataset.theme=boardTheme;$("undo").disabled=!history.length||thinking;
+let board=$("board");board.innerHTML="";for(let j=0;j<64;j++){let row=j>>3,col=j&7,r=flipped?7-row:row,c=flipped?7-col:col,i=r*16+c,btn=document.createElement("button");btn.className="sq "+(((r+c)&1)?"dark":"light");if(selected===i)btn.classList.add("selected");if(lastMove&&(lastMove[0]===i||lastMove[1]===i))btn.classList.add("last");let targets=legalMoves.filter(m=>m[0]===selected&&m[1]===i);if(targets.length)btn.classList.add(state.b[i]!=="."?"capture":"legal");let p=state.b[i];if(p!=="."){let span=document.createElement("span");span.className="piece";span.textContent=glyph[p];span.style.color=pieceStyle==="royal"?(side(p)===1?"#fff0b7":"#8a5a20"):pieceStyle==="neon"?(side(p)===1?"#a8f6ff":"#f3a6ff"):(side(p)===1?"#fff":"#17182c");span.style.textShadow=pieceStyle==="neon"?"0 0 9px currentColor,0 0 18px currentColor":(side(p)===1?"0 1px 2px #111,0 0 2px #111":"0 1px 2px #fff");btn.appendChild(span);}if(c===0||r===7){let co=document.createElement("span");co.className="coord";co.textContent=c===0?8-r:"abcdefgh"[c];btn.appendChild(co);}btn.addEventListener("click",()=>tap(i));board.appendChild(btn);}
+let all=[];for(let i=0;i<history.length;i+=2){let w=history[i],b=history[i+1];all.push(`<span class="move">${Math.floor(i/2)+1}. ${w.san}${b?" · "+b.san:""}</span>`);}$("moves").innerHTML=all.join("")||'<span class="hint">ستظهر النقلات هنا أثناء اللعب.</span>';
+$("aiWhite").disabled=mode!=="ai";}
+function tap(i){if(gameEnded||thinking||pending)return;if(mode==="online"&&state.t!==onlineColor){toast("استنى دورك");return;}if(mode==="ai"&&state.t===($("aiWhite").checked?1:-1))return;let opts=legalMoves.filter(m=>m[0]===selected&&m[1]===i);if(opts.length){if(opts.length>1){showPromotion(opts);return;}commit(opts[0]);return;}if(side(state.b[i])===state.t){selected=i;render();return;}selected=-1;render();}
+function showPromotion(opts){pending=opts;$("promotionChoices").innerHTML="";for(let m of opts){let b=document.createElement("button");b.textContent=glyph[state.t===1?m[2].toUpperCase():m[2]];b.onclick=()=>{$("promotion").classList.remove("show");pending=null;commit(m);};$("promotionChoices").appendChild(b);}$("promotion").classList.add("show");}
+function commit(m){let before=state;let note=san(state,m);state=make(state,m);history.push({before,move:m,san:note});lastMove=m;selected=-1;sound();if($("autoFlip").checked&&mode==="local")flipped=state.t===-1;render();saveGame();if(mode==="online")publishOnlineState();let st=status(state);if(st.over){if(st.text.includes("فاز")){if(st.text.includes("الأبيض"))scores.w++;else scores.b++;}saveGame();setTimeout(()=>endDialog(st.text),180);}else if(mode==="ai"&&state.t===($("aiWhite").checked?1:-1)){setTimeout(aiMove,180);}}
+function endDialog(t){$("overText").textContent=t;$("gameOver").classList.add("show");}
+function undo(){if(mode==="online"){toast("التراجع غير متاح أثناء اللعب أونلاين");return;}if(!history.length||thinking)return;if(mode==="ai"&&history.length>=2){history.pop();let h=history.pop();state=h.before;}else{let h=history.pop();state=h.before;}lastMove=history.length?history[history.length-1].move:null;selected=-1;$("gameOver").classList.remove("show");render();saveGame();}
+function saveGame(){try{localStorage.setItem("chessRoyaleSave",JSON.stringify({fen:toFen(state),history:history.map(h=>({fen:toFen(h.before),move:h.move,san:h.san})),mode,flipped,whiteName,blackName,scores,boardTheme,pieceStyle,difficulty:$("setupDifficulty").value,autoFlip:$("autoFlip").checked,sounds:$("sounds").checked}));$("saveHint").textContent="يوجد حفظ سابق — تقدر تكمل من لود جيم";}catch(e){}}
+function toFen(s){let rows=[];for(let r=0;r<8;r++){let row="",empty=0;for(let c=0;c<8;c++){let p=s.b[r*16+c];if(p===".")empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;rows.push(row);}let cast=(s.c&1?"K":"")+(s.c&2?"Q":"")+(s.c&4?"k":"")+(s.c&8?"q":"");return rows.join("/")+" "+(s.t===1?"w":"b")+" "+(cast||"-")+" "+(s.ep<0?"-":sq(s.ep))+" "+s.half+" "+s.full;}
+function showScreen(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");if(id!=="gameScreen"){document.body.classList.remove("game-active","drawer-open");try{if(screen.orientation?.unlock)screen.orientation.unlock();}catch(e){}}window.scrollTo({top:0,behavior:"smooth"});}
+function tryFullscreen(){if(!document.fullscreenElement&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().then(()=>requestLandscape()).catch(()=>{});}else{requestLandscape();}}
+function toggleFullscreen(){if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}else{tryFullscreen();}}
+function setDrawer(open){document.body.classList.toggle("drawer-open",open);$("drawerHandle").setAttribute("aria-expanded",String(open));$("controlDrawer").setAttribute("aria-hidden",String(!open));}
+$("drawerHandle").onclick=()=>setDrawer(!document.body.classList.contains("drawer-open"));
+$("drawerClose").onclick=()=>setDrawer(false);
+let edgeTouch=null;
+document.addEventListener("touchstart",e=>{if(!document.body.classList.contains("game-active"))return;let t=e.touches[0];edgeTouch={x:t.clientX,y:t.clientY};},{passive:true});
+document.addEventListener("touchend",e=>{if(!edgeTouch||!document.body.classList.contains("game-active"))return;let t=e.changedTouches[0],dx=t.clientX-edgeTouch.x,dy=t.clientY-edgeTouch.y;if(Math.abs(dy)<90){if(edgeTouch.x>innerWidth-28&&dx<-45)setDrawer(true);else if(document.body.classList.contains("drawer-open")&&dx>65&&edgeTouch.x>innerWidth-Math.min(340,innerWidth*.88)-35)setDrawer(false);}edgeTouch=null;},{passive:true});
+function requestLandscape(){try{if(screen.orientation?.lock)screen.orientation.lock("landscape").catch(()=>{});}catch(e){}}
+
+function startSpiral(){showScreen("gameScreen");document.body.classList.add("game-active");setDrawer(false);const board=$("board");board.classList.remove("board-enter");void board.offsetWidth;board.classList.add("board-enter");tryFullscreen();}
+function newGame(){let sideToMove=$("startColor").value==="w"?1:-1;state=parse(initial);state.t=sideToMove;history=[];selected=-1;lastMove=null;pending=null;gameEnded=false;flipped=!!($("autoFlip").checked&&mode==="local"&&state.t===-1);$("gameOver").classList.remove("show");$("promotion").classList.remove("show");render();saveGame();startSpiral();if(mode==="ai"&&state.t===($("aiWhite").checked?1:-1))setTimeout(aiMove,1250);}
+function loadGame(){try{let raw=localStorage.getItem("chessRoyaleSave");if(!raw){toast("مفيش مباراة محفوظة لسه");return;}let d=JSON.parse(raw);state=parse(d.fen||initial);mode=d.mode||"ai";flipped=!!d.flipped;whiteName=d.whiteName||"محمد";blackName=d.blackName||"محمود";scores=d.scores||{w:0,b:0};boardTheme=d.boardTheme||"classic";pieceStyle=d.pieceStyle||"classic";setTheme(boardTheme);$("setupDifficulty").value=d.difficulty||"2";$("pieceStyle").value=pieceStyle;$("autoFlip").checked=d.autoFlip!==false;$("sounds").checked=d.sounds!==false;history=(d.history||[]).map(h=>({before:parse(h.fen),move:h.move,san:h.san}));lastMove=history.length?history[history.length-1].move:null;render();startSpiral();if(mode==="ai"&&state.t===($("aiWhite").checked?1:-1))setTimeout(aiMove,80);}catch(e){toast("تعذر تحميل الحفظ");}}
+function setTheme(t){boardTheme=t;document.querySelectorAll(".theme-choice").forEach(b=>b.classList.toggle("selected",b.dataset.theme===t));const themes={classic:["#e8e9ff","#6573b0"],emerald:["#e8f2d8","#39765e"],sunset:["#ffe2c7","#a94d57"],ice:["#e6f7ff","#497eaa"],obsidian:["#c5c4d1","#35364c"],gold:["#fff0c5","#9a7135"]};let v=themes[t]||themes.classic;document.documentElement.style.setProperty("--sq1",v[0]);document.documentElement.style.setProperty("--sq2",v[1]);}
+function beginSetup(){showScreen("setupScreen");}
+
+const values={p:100,n:320,b:335,r:500,q:900,k:20000};
+function evaluate(s){let score=0;for(let i=0;i<128;i++){if(!on(i)||s.b[i]===".")continue;let p=s.b[i].toLowerCase(),v=values[p];let center=3.5-(Math.abs(3.5-(i&7))+Math.abs(3.5-(i>>4)))/2;if(p==="p")v+=center*8+(s.b[i]===s.b[i].toUpperCase()?(6-(i>>4))*5:((i>>4)-1)*5);if(p==="n"||p==="b")v+=center*11;score+=side(s.b[i])*v;}return score*s.t;}
+function search(s,depth,alpha,beta){let ms=legal(s);if(!ms.length)return check(s)?-100000-depth:0;if(depth===0)return evaluate(s);ms.sort((a,b)=>{let va=(s.b[a[1]]==="."?0:values[s.b[a[1]].toLowerCase()]*10-values[s.b[a[0]].toLowerCase()])+ (a[2]==="q"?800:0),vb=(s.b[b[1]]==="."?0:values[s.b[b[1]].toLowerCase()]*10-values[s.b[b[0]].toLowerCase()])+(b[2]==="q"?800:0);return vb-va;});let best=-Infinity;for(let m of ms){let val=-search(make(s,m),depth-1,-beta,-alpha);if(val>best)best=val;if(val>alpha)alpha=val;if(alpha>=beta)break;}return best;}
+function chooseAI(){
+ let ms=legal(state);if(!ms.length)return null;
+ const level=+$("setupDifficulty").value;
+ // Score every legal move cheaply first; this avoids the old full-width deep search.
+ let ranked=ms.map(m=>({m,score:-evaluate(make(state,m))+
+   (state.b[m[1]]!=="."?values[state.b[m[1]].toLowerCase()]*0.12:0)+
+   (m[2]==="q"?10:0)}));
+ ranked.sort((a,b)=>b.score-a.score);
+ if(level===3){
+   // Only examine a handful of promising moves one reply deeper.
+   const shortlist=ranked.slice(0,Math.min(5,ranked.length));
+   ranked=shortlist.map(x=>({m:x.m,score:-search(make(state,x.m),1,-Infinity,Infinity)}));
+   ranked.sort((a,b)=>b.score-a.score);
+ } else if(level===2) {
+   ranked=ranked.slice(0,Math.min(8,ranked.length));
+ }
+ const best=ranked[0].score;
+ const close=ranked.filter(x=>x.score>=best-18);
+ return close[Math.floor(Math.random()*close.length)].m;
+}
+function aiMove(){
+ if(mode!=="ai"||gameEnded||state.t!==($("aiWhite").checked?1:-1))return;
+ thinking=true;$("status").textContent="الكمبيوتر بيفكر بسرعة...";$("undo").disabled=true;
+ setTimeout(()=>{let m=chooseAI();thinking=false;if(m)commit(m);else render();},15);
+}
+
+$("newSetup").onclick=beginSetup;$("setupBack").onclick=()=>showScreen("homeScreen");
+$("onlineOpen").onclick=()=>{$("onlineModal").classList.add("show");showOnlineInfo(firebaseReady()?"جاهز للاتصال":"هنكمل إعداد Firebase بعد إضافة تطبيق الويب");};
+$("closeOnline").onclick=()=>$("onlineModal").classList.remove("show");
+$("createRoom").onclick=createOnlineRoom;$("startOnlineGame").onclick=()=>{$("onlineModal").classList.remove("show");startSpiral();};$("joinRoom").onclick=joinOnlineRoom;
+$("gearBtn").onclick=()=>$("settingsModal").classList.add("show");
+$("closeSettings").onclick=()=>$("settingsModal").classList.remove("show");
+$("fullscreenBtn").onclick=toggleFullscreen;
+$("pieceStyle").onchange=()=>{pieceStyle=$("pieceStyle").value;render();saveGame();};
+$("setupDifficulty").onchange=saveGame;
+$("autoFlip").onchange=()=>{if(mode==="local"&&$("autoFlip").checked)flipped=state.t===-1;render();saveGame();};
+$("sounds").onchange=saveGame;
+$("startGame").onclick=()=>{mode=$("setupMode").value;whiteName=$("whiteName").value.trim()||"الأبيض";blackName=$("blackName").value.trim()||"الأسود";scores={w:0,b:0};pieceStyle=$("pieceStyle").value;setTheme(boardTheme);newGame();};
+$("loadGame").onclick=loadGame;$("again").onclick=()=>{ $("gameOver").classList.remove("show");newGame();};
+$("boardThemes").addEventListener("click",e=>{let b=e.target.closest("[data-theme]");if(b){setTheme(b.dataset.theme);saveGame();}});
+$("flip").onclick=()=>{flipped=!flipped;render();saveGame();};
+$("undo").onclick=undo;
+$("saveNow").onclick=()=>{saveGame();toast("تم حفظ المباراة على الجهاز");};
+$("backBtn").onclick=()=>{saveGame();showScreen("homeScreen");};
+$("helpBtn").onclick=()=>$("helpModal").classList.add("show");
+$("closeHelp").onclick=()=>$("helpModal").classList.remove("show");
+$("pointsBtn").onclick=()=>{$("scoreText").textContent=whiteName+": "+scores.w+" نقطة — "+(mode==="ai"?"الكمبيوتر":blackName)+": "+scores.b+" نقطة";$("scoreModal").classList.add("show");};
+$("closeScore").onclick=()=>$("scoreModal").classList.remove("show");
+$("setupMode").onchange=()=>{$("setupDifficulty").disabled=$("setupMode").value!=="ai";};
+$("setupDifficulty").disabled=false;
+setTheme("classic");
+render();
+</script>
+</body></html>
